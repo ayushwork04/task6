@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+@import './components.css' layer(components);
+
+/*
+ * The one palette. Tailwind emits these as :root custom properties and every
+ * colour utility (bg-surface, text-ink, fill-glaze ...) reads them at runtime,
+ * so changing a value here re-themes components, SVGs, overlays and the canvas.
+ */
+@theme static {
+  --color-background: #20307a;
+  --color-background-deep: #0f1744;
+  --color-pattern: rgb(255 255 255 / 7%);
+  --color-panel: #ffb278;
+  --color-panel-shade: #f58f55;
+  --color-panel-edge: #ffe0c2;
+  --color-surface: #ffd9d3;
+  --color-surface-line: rgb(32 48 122 / 8%);
+
+  --color-text: #fff4e4;
+  --color-muted: #ccd3f5;
+  --color-ink: #1a2560;
+  --color-ink-muted: #3c4680;
+  --color-soft: #ffc79a;
+
+  --color-accent: #ffc53d;
+  --color-accent-strong: #d03a20;
+  --color-on-accent: #ffffff;
+  --color-pill: #0f1744;
+  --color-focus: #ffc53d;
+  --color-cast: rgb(66 30 6 / 62%);
+  --color-overlay: rgb(9 13 40 / 62%);
+
+  --color-glaze: #8db325;
+  --color-glaze-coat: #6f9418;
+  --color-glaze-deep: #4f7413;
+  --color-glaze-shine: #eaf6ac;
+  --color-swash: #e0452a;
+
+  --color-finale: #d9481f;
+  --color-finale-mid: #8f2411;
+  --color-finale-deep: #2e0a08;
+  --color-crumb: #ffe9b8;
+  --color-seed: #1d1512;
+
+  --shadow-food: 0 2.5rem 2.5rem rgb(9 13 40 / 32%);
+
+  --font-display: 'Shrikhand', Georgia, serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  /* Type scale. Everything grows with the screen, headings also with height. */
+  --text-hero: clamp(3rem, min(7.08vw, 12.6svh), 9rem);
+  --text-hero--line-height: 0.955;
+  --text-chapter: clamp(3.3rem, min(8.04vw, 14.4svh), 10.4rem);
+  --text-chapter--line-height: 0.935;
+  --text-eyebrow: clamp(1.6rem, 2.66vw, 3.2rem);
+  --text-eyebrow--line-height: 1;
+  --text-copy: clamp(1rem, 1.425vw, 1.6rem);
+  --text-copy--line-height: 1.42;
+  --text-nav: clamp(0.92rem, 1.33vw, 1.45rem);
+  --text-ribbon: clamp(1.7rem, 3.09vw, 3.6rem);
+  --text-brand: clamp(1.5rem, 2.16vw, 2.5rem);
+}
+
+@layer base {
+  html {
+    background: var(--color-background-deep);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
