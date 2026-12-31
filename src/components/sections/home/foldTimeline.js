@@ -142,6 +142,8 @@ export function buildFoldStage(root) {
   } else {
     tl.fromTo(sheet, { '--open': 0 }, { '--open': 1, duration: 2.2 }, 1.55)
       .fromTo(sheet, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 1.56)
+      // Tall screens leave more room below, so it starts further down there.
+      .fromTo(sheet, { y: Math.max(0, height - centre.y - unit * 0.6) }, { y: 0, duration: 0.6, ease: 'power1.out' }, 1.55)
       .set(step(1), { opacity: 1 }, 3.74)
       .set(sheet, { autoAlpha: 0 }, 3.75)
   }

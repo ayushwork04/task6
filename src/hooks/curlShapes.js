@@ -23,12 +23,13 @@ const POINTS = 10
 
 const mix = (a, b, t) => a + (b - a) * t
 
-/** Smooth curve through `values` at `times`, without overshoot at the ends. */
+/** Smooth curve through `values` at `times`, coming to rest at the last one. */
 function curve(times, values, at) {
   const last = times.length - 1
   if (at >= times[last]) return values[last]
   const i = Math.max(0, times.findIndex((time) => time > at) - 1)
   const slope = (k) => {
+    if (k === last) return 0
     const from = Math.max(0, k - 1)
     const to = Math.min(last, k + 1)
     return (values[to] - values[from]) / (times[to] - times[from])

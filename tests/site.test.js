@@ -103,8 +103,16 @@ describe('rendered page', { concurrency: 3 }, () => {
         const start = track.offsetTop - 0.45 * innerHeight
         const end = track.offsetTop + track.offsetHeight - innerHeight
         window.scrollTo(0, start + (t / 20) * (end - start))
-        await new Promise((resolve) => setTimeout(resolve, 1200))
         const sheet = document.querySelector('[data-curl]')
+        // The scrub eases towards the scroll position; wait until it rests.
+        const pose = () => sheet.style.cssText + document.querySelector('[data-item="macaron"]').style.cssText
+        const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+        await pause(800)
+        for (let i = 0, still = 0, last = ''; i < 60 && still < 4; i += 1) {
+          await pause(150)
+          still = pose() === last ? still + 1 : 0
+          last = pose()
+        }
         return {
           flat: sheet.dataset.flat ?? 'false',
           sheet: getComputedStyle(sheet).visibility,
@@ -173,7 +181,7 @@ describe('rendered page', { concurrency: 3 }, () => {
     assert.ok(await bag.evaluate((el) => el === document.activeElement), 'focus was not restored')
 
     await goTo(page, 'order')
-    await page.getByRole('button', { name: 'Order a crêpe' }).click()
+    await page.getByRole('button', { name: 'Order a cup' }).click()
     assert.equal(await page.locator('dialog output').nth(1).textContent(), '1')
     assert.match(await bag.textContent(), /1$/)
     await page.context().close()

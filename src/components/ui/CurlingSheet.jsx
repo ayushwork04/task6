@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createSheetMesh } from '../../hooks/curlShapes.js'
 
 const vertex = `attribute vec4 a;attribute float light;uniform vec2 shift;varying vec2 uv;varying float lit;
-void main(){uv=a.zw;lit=light;gl_Position=vec4((a.xy+shift)*vec2(1.,-1.)/.7,0.,1.);}`
+void main(){uv=a.zw;lit=light;gl_Position=vec4((a.xy+shift)*vec2(1.,-1.),0.,1.);}`
 const fragment = `precision mediump float;uniform sampler2D image;uniform vec3 tone;varying vec2 uv;varying float lit;
 void main(){vec4 c=texture2D(image,uv);gl_FragColor=vec4(c.rgb*tone*lit,c.a);}`
 
@@ -116,7 +116,7 @@ export default function CurlingSheet({ sourceRef }) {
       frame = requestAnimationFrame(draw)
       const open = parseFloat(canvas.style.getPropertyValue('--open')) || 0
       if (!mesh || open <= 0 || open >= 1) return
-      const size = Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2))
+      const size = Math.min(2200, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2)))
       if (painted === `${open}/${size}`) return
       painted = `${open}/${size}`
       if (canvas.width !== size) {
@@ -157,7 +157,7 @@ export default function CurlingSheet({ sourceRef }) {
       ref={canvasRef}
       data-curl=""
       aria-hidden="true"
-      className="absolute top-0 left-0 aspect-square w-[140%] max-w-none -translate-1/2"
+      className="absolute top-0 left-0 aspect-square w-[200%] max-w-none -translate-1/2"
     />
   )
 }
