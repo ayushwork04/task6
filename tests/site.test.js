@@ -105,15 +105,18 @@ describe('rendered page', { concurrency: 3 }, () => {
         window.scrollTo(0, start + (t / 20) * (end - start))
         const sheet = document.querySelector('[data-curl]')
         // The scrub eases towards the scroll position; wait until it rests.
+        // Counted in drawn frames, so a busy machine cannot look like a rest.
         const pose = () => sheet.style.cssText + document.querySelector('[data-item="macaron"]').style.cssText
-        const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-        await pause(800)
-        for (let i = 0, still = 0, last = ''; i < 60 && still < 4; i += 1) {
-          await pause(150)
+        const began = performance.now()
+        let frames = 0
+        for (let still = 0, last = ''; frames < 900 && (frames < 60 || still < 20); frames += 1) {
+          await new Promise(requestAnimationFrame)
           still = pose() === last ? still + 1 : 0
           last = pose()
         }
         return {
+          frames,
+          waited: Math.round(performance.now() - began),
           flat: sheet.dataset.flat ?? 'false',
           sheet: getComputedStyle(sheet).visibility,
           open: parseFloat(sheet.style.getPropertyValue('--open')),
@@ -122,7 +125,7 @@ describe('rendered page', { concurrency: 3 }, () => {
       }, time)
     const bending = await at(2.7)
     assert.equal(bending.flat, 'false')
-    assert.equal(bending.sheet, 'visible')
+    assert.equal(bending.sheet, 'visible', JSON.stringify(bending))
     assert.ok(bending.open > 0.3 && bending.open < 0.8, `open is ${bending.open}`)
     assert.equal(bending.image, '0')
     const landed = await at(5)
