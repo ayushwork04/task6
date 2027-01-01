@@ -100,10 +100,43 @@
   background: var(--color-overlay);
 }
 
+/* Menu pictures give a little jelly wobble when their card is pointed at. */
+@keyframes jelly {
+  25% {
+    transform: scale(1.07, 0.93) rotate(-2deg);
+  }
+  50% {
+    transform: scale(0.95, 1.06) rotate(1.5deg);
+  }
+  75% {
+    transform: scale(1.03, 0.98);
+  }
+}
+.menu-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+}
+[data-card]:hover .menu-picture > img {
+  animation: jelly 0.7s ease-in-out;
+}
+
+/* Glaze running down past the steps. --pour (0 to 1) follows the scroll. */
+.pour-stream {
+  clip-path: inset(-1rem -100% calc((1 - var(--pour, 1)) * 100%) -100%);
+}
+.pour-tip {
+  top: calc(var(--pour, 1) * 100%);
+  left: calc(50% + 38% * sin(var(--pour, 1) * 720deg));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .bob,
-  .spin-slow {
+  .spin-slow,
+  [data-card]:hover .menu-picture > img {
     animation: none;
   }
 }

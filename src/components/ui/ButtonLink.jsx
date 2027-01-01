@@ -1,6 +1,7 @@
 const looks = {
   light: 'bg-text text-ink hover:bg-accent',
   dark: 'bg-background text-text hover:bg-background-deep max-md:bg-text max-md:text-ink',
+  ink: 'bg-ink text-text hover:bg-accent-strong hover:text-on-accent',
   outline:
     'min-h-[clamp(3.4rem,5.3vw,6rem)] min-w-[clamp(14rem,22vw,25rem)] border-2 border-text text-[clamp(1.15rem,1.64vw,1.9rem)] text-text hover:bg-text hover:text-ink',
 }

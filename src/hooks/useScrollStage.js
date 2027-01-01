@@ -4,6 +4,21 @@ import { useLayoutEffect } from 'react'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// Fonts and images settle for several sections at once. Their rebuilds share
+// one timer, so the page is measured again once instead of once per section.
+const waiting = new Set()
+let timer
+function queueRebuild(make) {
+  waiting.add(make)
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    const jobs = [...waiting]
+    waiting.clear()
+    jobs.forEach((job) => job())
+    ScrollTrigger.refresh()
+  }, 120)
+}
+
 /**
  * Runs `build(root)` inside a scoped GSAP context and rebuilds it whenever the
  * measurements it was based on go stale: replaced headings, replaced images,
@@ -13,7 +28,6 @@ export function useScrollStage(ref, build) {
   useLayoutEffect(() => {
     const root = ref.current
     let context
-    let timer
     let alive = true
     let size = [window.innerWidth, window.innerHeight]
 
@@ -21,14 +35,7 @@ export function useScrollStage(ref, build) {
       context?.revert()
       context = gsap.context(() => build(root), root)
     }
-    const rebuild = () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        if (!alive) return
-        make()
-        ScrollTrigger.refresh()
-      }, 120)
-    }
+    const rebuild = () => queueRebuild(make)
     const onResize = () => {
       const next = [window.innerWidth, window.innerHeight]
       // Ignore the small height changes of a collapsing mobile address bar.
@@ -47,7 +54,7 @@ export function useScrollStage(ref, build) {
 
     return () => {
       alive = false
-      clearTimeout(timer)
+      waiting.delete(make)
       root.removeEventListener('split:change', rebuild)
       root.removeEventListener('load', rebuild, true)
       window.removeEventListener('resize', onResize)

@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { useBag } from '../../hooks/useBag.js'
 
+const rowClass = 'flex items-center gap-4 py-4 [&[hidden]]:hidden'
+const imageClass = 'size-18 object-contain'
 const stepClass =
   'grid size-9 cursor-pointer place-items-center rounded-full bg-background text-lg leading-none font-bold text-text transition hover:bg-background-deep disabled:cursor-default disabled:opacity-35'
 
@@ -31,7 +34,13 @@ function Stepper({ id }) {
 
 /** Native <dialog>: focus trap, Escape and focus restore come from the browser. */
 export default function BagDialog({ ref }) {
-  const { total } = useBag()
+  const { counts, total } = useBag()
+  // The two house specials are always listed, the rest once it was added. A row
+  // stays until the bag is closed, so stepping back to zero never removes the
+  // button that was just pressed.
+  const [kept, setKept] = useState(() => new Set())
+  const added = Object.keys(counts).filter((id) => counts[id] > 0 && !kept.has(id))
+  if (added.length) setKept(new Set([...kept, ...added]))
 
   return (
     <dialog
@@ -41,6 +50,7 @@ export default function BagDialog({ ref }) {
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}
+      onClose={() => setKept(new Set(Object.keys(counts).filter((id) => counts[id] > 0)))}
       className="bag-dialog m-0 ml-auto h-dvh max-h-none w-full max-w-md translate-x-0 bg-surface text-ink transition-transform duration-500 ease-out motion-safe:starting:open:translate-x-full"
     >
       <div className="flex min-h-full flex-col p-7 md:p-9">
@@ -60,29 +70,29 @@ export default function BagDialog({ ref }) {
         </div>
 
         <ul className="mt-8 divide-y-2 divide-ink/10">
-          <li className="flex items-center gap-4 py-5">
+          <li className={rowClass}>
             <img
               data-editable="shared-bag-stack-image"
-              src="/images/stack-top.webp"
+              src="/images/menu-stack.webp"
               alt=""
-              className="size-20 object-contain"
+              className={imageClass}
             />
             <div className="min-w-0 flex-1">
               <h3 data-editable="shared-bag-stack-name" className="text-lg font-bold">
                 Soufflé stack
               </h3>
               <p data-editable="shared-bag-stack-note" className="text-sm text-ink-muted">
-                Three pancakes, curd, berries, peach
+                Ube cream, blueberries, butter
               </p>
             </div>
             <Stepper id="stack" />
           </li>
-          <li className="flex items-center gap-4 py-5">
+          <li className={rowClass}>
             <img
               data-editable="shared-bag-cup-image"
               src="/images/cup-dipped.webp"
               alt=""
-              className="size-20 object-contain"
+              className={imageClass}
             />
             <div className="min-w-0 flex-1">
               <h3 data-editable="shared-bag-cup-name" className="text-lg font-bold">
@@ -93,6 +103,46 @@ export default function BagDialog({ ref }) {
               </p>
             </div>
             <Stepper id="cup" />
+          </li>
+          <li hidden={!kept.has('macaron')} className={rowClass}>
+            <img data-editable="shared-bag-macaron-image" src="/images/hero-macaron.webp" alt="" className={imageClass} />
+            <div className="min-w-0 flex-1">
+              <h3 data-editable="shared-bag-macaron-name" className="text-lg font-bold">Hibiscus macaron</h3>
+              <p data-editable="shared-bag-macaron-note" className="text-sm text-ink-muted">Vanilla middle</p>
+            </div>
+            <Stepper id="macaron" />
+          </li>
+          <li hidden={!kept.has('latte')} className={rowClass}>
+            <img data-editable="shared-bag-latte-image" src="/images/menu-latte.webp" alt="" className={imageClass} />
+            <div className="min-w-0 flex-1">
+              <h3 data-editable="shared-bag-latte-name" className="text-lg font-bold">Flat white</h3>
+              <p data-editable="shared-bag-latte-note" className="text-sm text-ink-muted">House roast, two shots</p>
+            </div>
+            <Stepper id="latte" />
+          </li>
+          <li hidden={!kept.has('matcha')} className={rowClass}>
+            <img data-editable="shared-bag-matcha-image" src="/images/menu-matcha.webp" alt="" className={imageClass} />
+            <div className="min-w-0 flex-1">
+              <h3 data-editable="shared-bag-matcha-name" className="text-lg font-bold">Matcha latte</h3>
+              <p data-editable="shared-bag-matcha-note" className="text-sm text-ink-muted">Whisked by hand</p>
+            </div>
+            <Stepper id="matcha" />
+          </li>
+          <li hidden={!kept.has('cookie')} className={rowClass}>
+            <img data-editable="shared-bag-cookie-image" src="/images/hero-cookie.webp" alt="" className={imageClass} />
+            <div className="min-w-0 flex-1">
+              <h3 data-editable="shared-bag-cookie-name" className="text-lg font-bold">Matcha cookie</h3>
+              <p data-editable="shared-bag-cookie-note" className="text-sm text-ink-muted">White chocolate</p>
+            </div>
+            <Stepper id="cookie" />
+          </li>
+          <li hidden={!kept.has('box')} className={rowClass}>
+            <img data-editable="shared-bag-box-image" src="/images/treat-box.webp" alt="" className={imageClass} />
+            <div className="min-w-0 flex-1">
+              <h3 data-editable="shared-bag-box-name" className="text-lg font-bold">Box of six</h3>
+              <p data-editable="shared-bag-box-note" className="text-sm text-ink-muted">Macaron, cookies, mochi</p>
+            </div>
+            <Stepper id="box" />
           </li>
         </ul>
 

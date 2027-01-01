@@ -19,10 +19,7 @@ export async function openSite() {
       page.on('console', (entry) => entry.type() === 'error' && page.problems.push(entry.text()))
       page.on('response', (r) => r.status() >= 400 && page.problems.push(`${r.status()} ${r.url()}`))
       await page.goto(url, { waitUntil: 'load' })
-      await page.evaluate(() => {
-        document.documentElement.style.scrollBehavior = 'auto'
-        return document.fonts.ready
-      })
+      await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(500)
       return page
     },
@@ -37,7 +34,8 @@ export async function openSite() {
 export async function goTo(page, id) {
   await page.evaluate((target) => {
     const y = document.getElementById(target).getBoundingClientRect().top + window.scrollY
-    window.scrollTo(0, y)
+    // Explicitly instant: the page itself scrolls smoothly between its anchors.
+    window.scrollTo({ top: y, behavior: 'instant' })
   }, id)
   await page.waitForTimeout(1300)
 }

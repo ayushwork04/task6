@@ -5,15 +5,15 @@ const linkClass =
 const lineClass =
   'absolute inset-x-0 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-current transition-transform duration-500 group-aria-[current=true]:origin-left group-aria-[current=true]:scale-x-100'
 
-export default function Header({ active, tone }) {
+export default function Header({ active, tone, solid }) {
   const { total, open } = useBag()
 
   return (
     <header
       data-section-id="shared-header"
-      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-wrap items-center gap-x-[5.4vw] px-5 pt-3 transition-colors duration-300 md:pt-[1.72vw] md:pr-[3.2vw] md:pl-[3.4vw] ${
+      className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-wrap items-center gap-x-[5.4vw] px-5 pt-3 transition-colors duration-300 md:pt-[1.72vw] md:pr-[3.2vw] md:pb-[1.1vw] md:pl-[3.4vw] ${
         tone === 'light' ? 'text-ink' : 'text-text'
-      }`}
+      } ${solid ? 'bg-background-deep' : ''}`}
     >
       <a href="#top" className="pointer-events-auto flex items-center gap-[0.4em] text-brand">
         <img
@@ -32,7 +32,7 @@ export default function Header({ active, tone }) {
 
       <nav
         aria-label="Chapters"
-        className="pointer-events-auto order-last flex w-full gap-6 md:order-none md:w-auto md:gap-[2.85vw]"
+        className="pointer-events-auto order-last flex w-full gap-x-[4.6vw] md:order-none md:w-auto md:gap-[2.85vw]"
       >
         <a href="#stack" aria-current={active === 'stack'} className={linkClass}>
           <span data-editable="shared-header-nav-stack">The stack</span>
@@ -44,6 +44,14 @@ export default function Header({ active, tone }) {
         </a>
         <a href="#order" aria-current={active === 'order'} className={linkClass}>
           <span data-editable="shared-header-nav-order">Order</span>
+          <span className={lineClass} aria-hidden="true" />
+        </a>
+        <a href="#menu" aria-current={active === 'menu'} className={linkClass}>
+          <span data-editable="shared-header-nav-menu">Menu</span>
+          <span className={lineClass} aria-hidden="true" />
+        </a>
+        <a href="#visit" aria-current={active === 'visit'} className={linkClass}>
+          <span data-editable="shared-header-nav-visit">Visit</span>
           <span className={lineClass} aria-hidden="true" />
         </a>
       </nav>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { goTo, openSite } from './helpers.js'
 
-const chapters = ['top', 'stack', 'fold', 'order']
+const chapters = ['top', 'stack', 'fold', 'order', 'menu', 'steps-title', 'box-title', 'visit', 'questions-title']
 const sizes = { mobile: [390, 844], tablet: [820, 1180], desktop: [1440, 810] }
 let site
 
@@ -102,7 +102,7 @@ describe('rendered page', { concurrency: 3 }, () => {
         const track = document.querySelector('[data-curl]').closest('[data-stage]').parentElement
         const start = track.offsetTop - 0.45 * innerHeight
         const end = track.offsetTop + track.offsetHeight - innerHeight
-        window.scrollTo(0, start + (t / 20) * (end - start))
+        window.scrollTo({ top: start + (t / 20) * (end - start), behavior: 'instant' })
         const sheet = document.querySelector('[data-curl]')
         // The scrub eases towards the scroll position; wait until it rests.
         // Counted in drawn frames, so a busy machine cannot look like a rest.
@@ -155,7 +155,7 @@ describe('rendered page', { concurrency: 3 }, () => {
 
   test('reduced motion still shows every chapter', async () => {
     const page = await site.page({ reducedMotion: 'reduce' })
-    const targets = { stack: 'home-stack-cta-label', fold: 'home-fold-description', order: 'home-dip-cta-label' }
+    const targets = { stack: 'home-stack-cta-label', fold: 'home-fold-description', order: 'home-dip-cta-label', menu: 'home-menu-title-line-2', 'steps-title': 'home-steps-title-line-2', visit: 'home-visit-title-line-2' }
     for (const [id, field] of Object.entries(targets)) {
       await goTo(page, id)
       const seen = await page.evaluate((name) => {
@@ -174,7 +174,7 @@ describe('rendered page', { concurrency: 3 }, () => {
     await next.click()
     await next.click()
     assert.ok(await next.isDisabled())
-    assert.ok(await page.getByText('Matcha cookie').isVisible())
+    assert.ok(await page.locator('[data-section-id="home-hero"]').getByText('Matcha cookie').isVisible())
 
     const bag = page.locator('header button')
     await bag.focus()
@@ -190,9 +190,42 @@ describe('rendered page', { concurrency: 3 }, () => {
     await page.context().close()
   })
 
+  test('menu and box fill the bag, questions open one at a time', async () => {
+    const page = await site.page()
+    await goTo(page, 'menu')
+    const latte = page.getByRole('listitem').filter({ hasText: 'Flat white' }).getByRole('button')
+    await latte.click()
+    await latte.click()
+    assert.match(await latte.textContent(), /2$/)
+    await goTo(page, 'box-title')
+    await page.getByRole('button', { name: 'Add a box' }).click()
+
+    const row = (name) => page.locator('dialog li').filter({ hasText: name })
+    assert.match(await page.locator('header button').textContent(), /3$/)
+    assert.equal(await row('Flat white').locator('output').textContent(), '2')
+    assert.ok(await row('Box of six').isVisible())
+    assert.ok(await row('Matcha latte').isHidden())
+    // Back to zero: the row stays under the pointer until the bag is closed.
+    await row('Box of six').getByRole('button', { name: 'Remove one' }).click()
+    assert.ok(await row('Box of six').isVisible())
+    await page.getByRole('button', { name: 'Close' }).click()
+    await page.locator('header button').click()
+    assert.ok(await row('Box of six').isHidden())
+    assert.ok(await row('Flat white').isVisible())
+    await page.keyboard.press('Escape')
+
+    await goTo(page, 'questions-title')
+    await page.getByText('Can I order online?').click()
+    await page.getByText('What about allergies?').click()
+    assert.ok(await page.getByText('Tell us before you order').isVisible())
+    assert.equal(await page.locator('details[open]').count(), 1)
+    assert.deepEqual(page.problems, [])
+    await page.context().close()
+  })
+
   test('header links land on their chapter', async () => {
     const page = await site.page()
-    for (const [label, id] of [['The stack', 'stack'], ['The fold', 'fold'], ['Order', 'order']]) {
+    for (const [label, id] of [['The stack', 'stack'], ['The fold', 'fold'], ['Order', 'order'], ['Menu', 'menu'], ['Visit', 'visit']]) {
       await page.locator('header nav a', { hasText: label }).click()
       // Smooth scrolling needs a moment; fail only if it never arrives.
       await page.waitForFunction(
